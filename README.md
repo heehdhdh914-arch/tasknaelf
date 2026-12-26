@@ -1,0 +1,44 @@
+# ساحة — حجز ملعب كرة القدم
+
+واجهة عربية متجاوبة لحجز فترات الملعب اليومية، مبنية باستخدام Next.js وTypeScript وAxios.
+
+## التشغيل محليًا
+
+1. ثبّت Node.js 20 أو أحدث.
+2. ثبّت الاعتماديات باستخدام `npm install`.
+3. انسخ `.env.example` إلى `.env.local` واضبط `NEXT_PUBLIC_API_URL` عند الحاجة.
+4. شغّل `npm run dev` وافتح `http://localhost:3000`.
+
+## الأوامر
+
+- `npm run dev` — تشغيل وضع التطوير.
+- `npm run build` — إنشاء نسخة الإنتاج.
+- `npm start` — تشغيل نسخة الإنتاج.
+- `npm run lint` — فحص تنسيق وقواعد المشروع.
+
+## بنية المشروع
+
+```text
+src/
+├── app/                 # صفحات Next.js والتنسيقات العامة
+├── components/
+│   ├── auth/            # نافذة الدخول وإنشاء الحساب
+│   ├── booking/         # اختيار التاريخ وعرض الفترات
+│   └── landing/         # رأس الصفحة والواجهة التعريفية والتذييل
+├── features/
+│   ├── auth/            # أنواع الجلسة، API وحالة المستخدم
+│   └── booking/         # أنواع الفترات، API وحالة الحجوزات
+└── lib/                 # Axios المشترك ومساعدات التاريخ
+```
+
+## API
+
+القيمة الافتراضية للخادم هي `https://tasknael.onrender.com`. تستخدم الواجهة:
+
+- `POST /auth/register`
+- `POST /auth/login`
+- `GET /slots?date=YYYY-MM-DD`
+- `POST /bookings`
+- `DELETE /bookings/:id`
+
+يحفظ التطبيق JWT والجلسة في `localStorage` ويرسل الرمز تلقائيًا في ترويسة `Authorization: Bearer ...` للطلبات المحمية. يدعم رد الدخول حقول `token` أو `accessToken` أو `access_token` أو `jwt`، ويدعم الفترات كمصفوفة مباشرة أو داخل `slots` أو `data`.
