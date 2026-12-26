@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Footprints, LogOut, Menu, UserRound, X } from 'lucide-react';
 import type { User } from '@/features/auth/types';
-import { ScrollLink } from '@/components/scroll-link';
 
 type SiteHeaderProps = {
   user: User | null;
@@ -17,14 +16,14 @@ export function SiteHeader({ user, onLogin, onLogout }: SiteHeaderProps) {
 
   return (
     <header className="topbar">
-      <ScrollLink targetId="top" className="brand" ariaLabel="ساحة، الصفحة الرئيسية">
+      <a href="#top" className="brand" aria-label="ساحة، الصفحة الرئيسية">
         <span className="brand-mark"><Footprints size={21} /></span>
         <span>ساحة<span className="brand-dot">.</span><small>مساحتك للعب</small></span>
-      </ScrollLink>
+      </a>
       <nav className={mobileNavOpen ? 'nav-links nav-open' : 'nav-links'} aria-label="التنقل">
-        <ScrollLink targetId="booking" onNavigate={closeMenu}>الحجز</ScrollLink>
-        <ScrollLink targetId="how" onNavigate={closeMenu}>كيف يعمل</ScrollLink>
-        <ScrollLink targetId="footer" onNavigate={closeMenu}>تواصل معنا</ScrollLink>
+        <a href="#booking" onClick={closeMenu}>الحجز</a>
+        <a href="#how" onClick={closeMenu}>كيف يعمل</a>
+        <a href="#footer" onClick={closeMenu}>تواصل معنا</a>
       </nav>
       <div className="top-actions">
         {user ? <>
