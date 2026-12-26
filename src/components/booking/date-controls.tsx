@@ -46,6 +46,7 @@ export function DateControls({ date, onChange }: DateControlsProps) {
           return (
             <button
               key={nextDate}
+              aria-pressed={nextDate === date}
               className={nextDate === date ? 'date-chip active' : 'date-chip'}
               onClick={() => onChange(nextDate)}
             >

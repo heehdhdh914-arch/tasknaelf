@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ArrowLeft, Check, ChevronLeft, Sparkles } from 'lucide-react';
 
 export function HeroSection() {
@@ -13,9 +14,9 @@ export function HeroSection() {
           <em>لما تكون جاهز.</em>
         </h1>
         <p>احجز وقتك على الملعب بسهولة. اختر الفترة المناسبة، واجمع فريقك، وخلي الباقي علينا.</p>
-        <a className="hero-cta" href="#booking">
+        <Link className="hero-cta" href="/booking">
           احجز فترتك الآن <ArrowLeft size={17} />
-        </a>
+        </Link>
         <div className="hero-proof">
           <div className="proof-avatars">
             <span>ع</span>
@@ -66,7 +67,7 @@ export function HeroSection() {
         </div>
       </div>
       <div className="hero-bottom">
-        <span>01 — 14 فترة يوميًا</span>
+        <span>١٤ فترة يوميًا</span>
         <span className="hero-bottom-line" />
         <span>الملعب مفتوح كل يوم</span>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createBooking, deleteBooking, fetchSlots } from './api';
 import type { User } from '@/features/auth/types';
@@ -8,9 +9,19 @@ import { getToday } from '@/lib/date';
 import { getErrorMessage } from '@/lib/api-client';
 
 export function useBookingSlots(user: User) {
-  const [date, setDate] = useState(getToday);
+  const [now, setNow] = useState(Date.now);
+  const params = useSearchParams();
+  const selected = params.get('date') ?? '';
+  const today = getToday();
+  const date =
+    /^\d{4}-\d{2}-\d{2}$/.test(selected) &&
+    selected >= today &&
+    !Number.isNaN(Date.parse(selected)) &&
+    new Date(selected).toISOString().startsWith(selected)
+      ? selected
+      : today;
   const [slots, setSlots] = useState<Slot[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -48,7 +59,9 @@ export function useBookingSlots(user: User) {
     if (nextDate < getToday() || nextDate === date || nextDate.length !== 10) return;
     setSlots([]);
     setLoading(true);
-    setDate(nextDate);
+    const url = new URL(window.location.href);
+    url.searchParams.set('date', nextDate);
+    window.history.pushState(null, '', url);
     setNotice('');
   };
 
@@ -90,10 +103,19 @@ export function useBookingSlots(user: User) {
   };
 
   const myCount = slots.filter((slot) => slot.status === 'mine').length;
-  const availableCount = slots.filter((slot) => slot.status === 'available').length;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const availableCount = slots.filter(
+    (slot) => slot.status === 'available' && Date.parse(`${date}T${slot.start}:00Z`) > now,
+  ).length;
 
   return {
     date,
+    now,
     chooseDate,
     slots,
     loading,

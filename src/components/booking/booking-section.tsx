@@ -10,19 +10,16 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useSiteSession } from '@/components/landing/site-shell';
+import { Suspense, type ReactNode } from 'react';
 import type { User } from '@/features/auth/types';
 import { useBookingSlots } from '@/features/booking/use-booking-slots';
 import { formatLongDate } from '@/lib/date';
 import { DateControls } from './date-controls';
 import { SlotGrid } from './slot-grid';
 
-type BookingSectionProps = {
-  user: User | null;
-  onLogin: () => void;
-};
-
-export function BookingSection({ user, onLogin }: BookingSectionProps) {
+export function BookingSection() {
+  const { user, onLogin } = useSiteSession();
   return (
     <section className="booking-section" id="booking">
       <div className="section-heading">
@@ -36,11 +33,17 @@ export function BookingSection({ user, onLogin }: BookingSectionProps) {
           <p>كل فترة مدتها ساعة واحدة. احجزها الآن وخلي الملعب علينا.</p>
         </div>
         <div className="open-status">
-          <span className="live-dot" /> الملعب يستقبل الحجوزات
+          <span className="live-dot" /> <bdi dir="ltr">10:00 – 24:00 UTC</bdi>
         </div>
       </div>
 
-      {!user ? <SignInPrompt onLogin={onLogin} /> : <DailySchedule key={user.email} user={user} />}
+      {!user ? (
+        <SignInPrompt onLogin={onLogin} />
+      ) : (
+        <Suspense fallback={<LoadingMessage />}>
+          <DailySchedule key={user.email} user={user} />
+        </Suspense>
+      )}
     </section>
   );
 }
@@ -48,6 +51,7 @@ export function BookingSection({ user, onLogin }: BookingSectionProps) {
 function DailySchedule({ user }: { user: User }) {
   const {
     date,
+    now,
     slots,
     loading,
     busyId,
@@ -96,7 +100,7 @@ function DailySchedule({ user }: { user: User }) {
         ) : slots.length === 0 && !error ? (
           <EmptyMessage onRefresh={onRefresh} />
         ) : (
-          <SlotGrid slots={slots} busyId={busyId} onSelect={selectSlot} />
+          <SlotGrid now={now} date={date} slots={slots} busyId={busyId} onSelect={selectSlot} />
         )}
         <div className="slots-foot">
           <span>

@@ -31,8 +31,14 @@ a {
   text-decoration: none;
 }
 .site-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   margin: 0 auto;
   padding: 0 72px;
+}
+.site-shell > main {
+  flex: 1;
 }
 .topbar {
   display: flex;
@@ -77,9 +83,18 @@ a {
 }
 .nav-links {
   display: flex;
-  gap: 40px;
-  color: #657169;
+  gap: 8px;
+  color: #506157;
   font-size: 13px;
+}
+.nav-links a {
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.nav-links a[aria-current='page'] {
+  background: #dfeeda;
+  color: var(--green);
 }
 .nav-links a:hover {
   color: var(--green);
@@ -117,6 +132,12 @@ a {
   align-items: center;
   gap: 9px;
   font-size: 12px;
+}
+.user-pill > span:last-child {
+  max-width: 13vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .avatar {
   width: 31px;
@@ -460,23 +481,26 @@ a {
   flex: 1;
 }
 .signin-prompt b {
-  font-size: 12px;
+  font-size: 16px;
 }
 .signin-prompt span {
-  font-size: 10px;
-  color: #859087;
+  font-size: 13px;
+  color: #526756;
 }
 .signin-prompt button {
   display: flex;
   align-items: center;
   gap: 12px;
   border: 0;
-  background: #eff4ed;
-  color: #315d39;
-  border-radius: 7px;
-  padding: 10px 13px;
-  font-size: 10px;
+  background: var(--green);
+  color: white;
+  border-radius: 10px;
+  padding: 13px 18px;
+  font-size: 14px;
   font-weight: 600;
+}
+.signin-prompt button span {
+  color: var(--lime);
 }
 .booking-toolbar {
   display: flex;
@@ -491,8 +515,8 @@ a {
   position: relative;
 }
 .date-picker > button {
-  height: 34px;
-  width: 34px;
+  height: 42px;
+  width: 42px;
   border: 1px solid var(--line);
   background: #fff;
   border-radius: 7px;
@@ -517,9 +541,13 @@ a {
   flex-direction: column;
   gap: 1px;
 }
+.selected-date:focus-within {
+  outline: 2px solid var(--green);
+  border-radius: 6px;
+}
 .selected-date small {
-  font-size: 9px;
-  color: #89948b;
+  font-size: 11px;
+  color: #536659;
 }
 .selected-date b {
   font-size: 12px;
@@ -546,20 +574,21 @@ a {
   border: 1px solid var(--line);
   border-radius: 7px;
   background: #fff;
-  color: #89928a;
-  font-size: 9px;
+  color: #4e6253;
+  font-size: 12px;
+  min-height: 44px;
 }
 .date-chip b {
   color: #46564b;
   font-weight: 600;
 }
 .date-chip.active {
-  background: #eef3e9;
-  border-color: #dce8d5;
-  color: #466e44;
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
 }
 .date-chip.active b {
-  color: #315d39;
+  color: var(--lime);
 }
 .slots-card {
   background: #fff;
@@ -639,6 +668,9 @@ a {
   opacity: 0.7;
   cursor: wait;
 }
+.slot.mine:disabled[title] {
+  cursor: not-allowed;
+}
 .slot-time {
   display: flex;
   align-items: center;
@@ -653,7 +685,7 @@ a {
   gap: 5px;
 }
 .slot.booked .slot-label {
-  color: #a5ada5;
+  color: #616b62;
 }
 .slot.booked .slot-time svg {
   opacity: 0.5;
@@ -762,7 +794,31 @@ a {
     transform: rotate(360deg);
   }
 }
-.how-section {
+.booking-rules {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: clamp(22px, 4vw, 44px);
+  margin-bottom: 56px;
+  border-radius: 20px;
+  color: white;
+  background: linear-gradient(115deg, #10291f, #205437);
+}
+.booking-rules h2 {
+  margin: 0 0 10px;
+}
+.booking-rules p {
+  max-width: 58ch;
+  line-height: 1.9;
+  color: #e0edda;
+  margin: 4px 0;
+}
+.booking-rules .hero-cta {
+  margin: 0;
+}
+.hero ~ .how-section {
   border-top: 1px solid var(--line);
 }
 .how-top {
@@ -1001,6 +1057,10 @@ footer {
   .art-note {
     left: -6px;
   }
+  .booking-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
   .slot-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1012,9 +1072,7 @@ footer {
   .site-shell {
     padding: 0 20px;
   }
-  .topbar {
-    height: 68px;
-  }
+
   .brand {
     font-size: 20px;
   }
@@ -1110,7 +1168,8 @@ footer {
     line-height: 1.6;
   }
   .signin-prompt button {
-    margin-right: 57px;
+    width: 100%;
+    justify-content: center;
   }
   .booking-toolbar {
     align-items: stretch;
@@ -1118,7 +1177,7 @@ footer {
     gap: 12px;
   }
   .date-picker {
-    justify-content: flex-start;
+    justify-content: space-between;
   }
 
   .date-chips {
@@ -1126,7 +1185,8 @@ footer {
     grid-template-columns: repeat(4, 1fr);
   }
   .date-chip {
-    justify-content: space-between;
+    flex-direction: column;
+    justify-content: center;
     padding: 7px 6px;
     gap: 4px;
   }
@@ -1142,15 +1202,7 @@ footer {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 7px;
   }
-  .slot {
-    padding: 8px;
-  }
-  .slot-time {
-    font-size: 11px;
-  }
-  .slot-label {
-    font-size: 8px;
-  }
+
   .slots-foot {
     font-size: 8px;
   }
@@ -1467,7 +1519,7 @@ body {
 .slot.booked {
   background: #f5f6f3;
   border-color: #eaede8;
-  color: #9ca69e;
+  color: #687269;
 }
 
 .slot.mine {
@@ -1481,11 +1533,12 @@ body {
 }
 
 .slot-time {
-  font-size: 13px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .slot-label {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .slots-foot {
@@ -1580,6 +1633,25 @@ body {
 }
 
 @media (max-width: 700px) {
+  .topbar {
+    height: 68px;
+  }
+  .nav-links a {
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .user-pill > span:last-child {
+    max-width: 19vw;
+  }
+  .date-chip {
+    font-size: 11px;
+  }
+  .slot-time {
+    font-size: 14px;
+  }
+  .slot-label {
+    font-size: 11px;
+  }
   .site-shell {
     padding-inline: 20px;
   }
@@ -1633,6 +1705,7 @@ body {
   }
 
   .slot {
+    padding: 9px;
     height: 68px;
   }
 
