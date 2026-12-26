@@ -1,7 +1,13 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 
-const nextConfig: NextConfig = {
-  output: 'export',
-};
-
-export default nextConfig;
+export default function nextConfig(phase: string): NextConfig {
+  if (phase === PHASE_DEVELOPMENT_SERVER) {
+    return {
+      async rewrites() {
+        return [{ source: '/api/:path*', destination: 'https://tasknael.onrender.com/:path*' }];
+      },
+    };
+  }
+  return { output: 'export' };
+}

@@ -4,12 +4,20 @@ import type { AuthMode, Session } from './types';
 type AuthValues = { name?: string; email: string; password: string };
 type ApiObject = Record<string, unknown>;
 
-const tokenFields = ['token', 'accessToken', 'access_token', 'jwt', 'jwtToken', 'jwt_token', 'authToken'];
+const tokenFields = [
+  'token',
+  'accessToken',
+  'access_token',
+  'jwt',
+  'jwtToken',
+  'jwt_token',
+  'authToken',
+];
 const wrapperFields = ['data', 'result', 'session', 'auth', 'tokens'];
 
 function asObject(value: unknown): ApiObject | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? value as ApiObject
+    ? (value as ApiObject)
     : null;
 }
 
@@ -38,7 +46,9 @@ function findUser(value: unknown, values: AuthValues, depth = 0): Session['user'
     const candidate = asObject(object.user) ?? asObject(object.profile);
     if (candidate) {
       return {
-        name: String(candidate.name ?? candidate.username ?? values.name ?? values.email.split('@')[0]),
+        name: String(
+          candidate.name ?? candidate.username ?? values.name ?? values.email.split('@')[0],
+        ),
         email: String(candidate.email ?? values.email),
       };
     }
@@ -51,20 +61,29 @@ function findUser(value: unknown, values: AuthValues, depth = 0): Session['user'
   return { name: values.name || values.email.split('@')[0], email: values.email };
 }
 
-async function requestSession(mode: AuthMode, values: AuthValues): Promise<Session | null> {
-  const { data } = await apiClient.post<unknown>(`/auth/${mode}`, values);
+async function requestSession(
+  mode: AuthMode,
+  values: AuthValues,
+  signal?: AbortSignal,
+): Promise<Session | null> {
+  const body = mode === 'login' ? { email: values.email, password: values.password } : values;
+  const { data } = await apiClient.post<unknown>(`/auth/${mode}`, body, { signal });
   const token = findToken(data);
   if (!token) return null;
   return { token, user: findUser(data, values) };
 }
 
-export async function authenticate(mode: AuthMode, values: AuthValues): Promise<Session> {
-  const session = await requestSession(mode, values);
+export async function authenticate(
+  mode: AuthMode,
+  values: AuthValues,
+  signal?: AbortSignal,
+): Promise<Session> {
+  const session = await requestSession(mode, values, signal);
   if (session) return session;
 
   // Some register endpoints only create the account; the login endpoint issues the JWT.
   if (mode === 'register') {
-    const loginSession = await requestSession('login', values);
+    const loginSession = await requestSession('login', values, signal);
     if (loginSession) return loginSession;
   }
 

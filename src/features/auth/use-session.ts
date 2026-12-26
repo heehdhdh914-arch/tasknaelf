@@ -1,25 +1,44 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { SESSION_TOKEN_KEY, SESSION_USER_KEY } from '@/lib/api-client';
+import { apiClient, SESSION_TOKEN_KEY, SESSION_USER_KEY } from '@/lib/api-client';
 import type { Session, User } from './types';
 
 export function useSession() {
   const [user, setUser] = useState<User | null>(null);
-  const [ready, setReady] = useState(false);
-
   useEffect(() => {
-    const token = localStorage.getItem(SESSION_TOKEN_KEY);
-    const savedUser = localStorage.getItem(SESSION_USER_KEY);
-    if (token && savedUser) {
+    function restore(event?: StorageEvent) {
+      if (event?.key && ![SESSION_USER_KEY, SESSION_TOKEN_KEY].includes(event.key)) return;
       try {
-        setUser(JSON.parse(savedUser) as User);
+        const token = localStorage.getItem(SESSION_TOKEN_KEY);
+        const saved = JSON.parse(localStorage.getItem(SESSION_USER_KEY) || 'null');
+        if (token && typeof saved?.name === 'string' && typeof saved.email === 'string') {
+          setUser(saved);
+          return;
+        }
       } catch {
-        localStorage.removeItem(SESSION_USER_KEY);
-        localStorage.removeItem(SESSION_TOKEN_KEY);
+        // A damaged or inaccessible session should still allow sign-in.
       }
+      setUser(null);
     }
-    setReady(true);
+
+    restore();
+    window.addEventListener('storage', restore);
+    const interceptor = apiClient.interceptors.response.use(undefined, (error) => {
+      const authorization = error.config?.headers?.Authorization;
+      if (
+        error.response?.status === 401 &&
+        authorization &&
+        authorization === `Bearer ${localStorage.getItem(SESSION_TOKEN_KEY)}`
+      ) {
+        signOut();
+      }
+      return Promise.reject(error);
+    });
+    return () => {
+      window.removeEventListener('storage', restore);
+      apiClient.interceptors.response.eject(interceptor);
+    };
   }, []);
 
   function saveSession(session: Session) {
@@ -34,5 +53,5 @@ export function useSession() {
     setUser(null);
   }
 
-  return { user, ready, saveSession, signOut };
+  return { user, saveSession, signOut };
 }

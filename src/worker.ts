@@ -24,12 +24,11 @@ const worker = {
     }
 
     try {
-      const backendUrl = new URL(
-        `${requestUrl.pathname.slice('/api'.length)}${requestUrl.search}`,
-        apiOrigin,
-      );
+      const backendUrl = new URL(apiOrigin);
+      backendUrl.pathname = requestUrl.pathname.slice('/api'.length);
+      backendUrl.search = requestUrl.search;
       const upstreamRequest = new Request(backendUrl, request);
-      const upstreamResponse = await fetch(upstreamRequest);
+      const upstreamResponse = await fetch(upstreamRequest, { redirect: 'manual' });
       const headers = new Headers(upstreamResponse.headers);
       headers.set('cache-control', 'no-store');
 

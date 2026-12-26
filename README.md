@@ -4,7 +4,7 @@
 
 ## التشغيل محليًا
 
-1. ثبّت Node.js 20 أو أحدث.
+1. ثبّت Node.js 24 أو أحدث.
 2. ثبّت الاعتماديات باستخدام `npm install`.
 3. انسخ `.env.example` إلى `.env.local` واضبط `NEXT_PUBLIC_API_URL` عند الحاجة.
 4. شغّل `npm run dev` وافتح `http://localhost:3000`.
@@ -33,7 +33,7 @@ src/
 
 ## API
 
-القيمة الافتراضية للخادم هي `https://tasknael.onrender.com`. تستخدم الواجهة:
+تُرسل الطلبات إلى `/api` ويحوّلها Next.js محليًا وCloudflare Worker في الإنتاج إلى `https://tasknael.onrender.com`. تستخدم الواجهة:
 
 - `POST /auth/register`
 - `POST /auth/login`
@@ -52,6 +52,6 @@ Next.js builds a static export into `out/`. The root `wrangler.jsonc` publishes 
 3. Check locally with `npm run preview`.
 4. Publish with `npm run deploy`.
 
-The deployment requires a Cloudflare account authorized in Wrangler. The frontend uses `https://tasknael.onrender.com` as its Axios base URL by default. Set `NEXT_PUBLIC_API_URL` to that Render URL in Cloudflare build variables or keep the default. The Worker also supports a same-origin `/api` proxy if `NEXT_PUBLIC_API_URL` is explicitly set to `/api`.
+The deployment requires a Cloudflare account authorized in Wrangler.
 
-Set the backend CORS `CLIENT_ORIGIN` to the deployed frontend origin (the `workers.dev` URL or your custom domain).
+Use `NEXT_PUBLIC_API_URL=/api` at build time or omit it. A direct API URL bypasses the proxy and requires the frontend origin in the backend's `CLIENT_ORIGIN`. All slot times are UTC. For cancellation across devices, return `bookingId` on each user's own slots (`status: "mine"`).
