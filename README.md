@@ -45,11 +45,11 @@ src/
 
 ## Cloudflare Workers
 
-Next.js builds a static export into `out/`. The root `wrangler.jsonc` publishes that folder as Cloudflare Worker Static Assets and sends unmatched navigation paths to the SPA entry point.
+Next.js builds a static export into `out/`. The root `wrangler.jsonc` publishes that folder as Cloudflare Worker Static Assets and sends unmatched navigation paths to the SPA entry point. Requests under `/api/*` are forwarded by `src/worker.ts` to the fixed Render API origin, keeping browser requests same-origin and avoiding browser-side CORS failures.
 
 1. Install dependencies with `npm install`.
 2. Sign in to Cloudflare with `npx wrangler login`.
 3. Check locally with `npm run preview`.
 4. Publish with `npm run deploy`.
 
-The deployment requires a Cloudflare account authorized in Wrangler. The static frontend calls the API at `NEXT_PUBLIC_API_URL` (defaults to the provided Render endpoint).
+The deployment requires a Cloudflare account authorized in Wrangler. In production, the frontend calls the same-origin `/api` Worker proxy. Leave the Cloudflare build variable `NEXT_PUBLIC_API_URL` unset or set it to `/api` so requests use that proxy. For local Next.js development, `.env.local` can point directly to the Render API.

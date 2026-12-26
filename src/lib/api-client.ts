@@ -4,9 +4,9 @@ export const SESSION_TOKEN_KEY = 'saha_token';
 export const SESSION_USER_KEY = 'saha_user';
 
 export const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://tasknael.onrender.com',
+  baseURL: process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? '/api' : 'https://tasknael.onrender.com'),
   headers: { 'Content-Type': 'application/json' },
-  timeout: 30_000,
+  timeout: 90_000,
 });
 
 apiClient.interceptors.request.use((config) => {
@@ -25,7 +25,7 @@ export function getErrorMessage(error: unknown): string {
     if (error.response?.status === 401) return 'انتهت جلستك. سجّل الدخول من جديد.';
     if (error.response?.status === 409) return 'هذه الفترة محجوزة بالفعل. حدّث القائمة واختر فترة أخرى.';
     if (error.code === 'ECONNABORTED') return 'استغرق الاتصال وقتًا طويلًا. حاول مرة أخرى.';
-    if (!error.response) return 'تعذّر الاتصال بالخادم. تحقق من اتصالك ثم أعد المحاولة.';
+    if (!error.response) return 'تعذّر الوصول إلى خادم الحجوزات. قد يكون الخادم غير متاح مؤقتًا أو إعداد الاتصال بحاجة إلى مراجعة.';
   }
   if (error instanceof Error && error.message) return error.message;
   return 'حدث خطأ غير متوقع. حاول مرة أخرى.';
