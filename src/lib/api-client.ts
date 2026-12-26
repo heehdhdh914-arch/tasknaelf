@@ -4,7 +4,7 @@ export const SESSION_TOKEN_KEY = 'saha_token';
 export const SESSION_USER_KEY = 'saha_user';
 
 export const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://tasknael.onrender.com',
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://tasknael.onrender.com/',
   headers: { 'Content-Type': 'application/json' },
   timeout: 90_000,
 });

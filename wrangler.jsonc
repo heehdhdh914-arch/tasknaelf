@@ -12,6 +12,6 @@
   },
   "main": "./src/worker.ts",
   "vars": {
-    "API_ORIGIN": "https://tasknael.onrender.com"
+    "API_ORIGIN": "https://tasknael.onrender.com/"
   }
 }

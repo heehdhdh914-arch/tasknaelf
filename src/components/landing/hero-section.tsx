@@ -1,4 +1,5 @@
 import { ArrowLeft, Check, ChevronLeft, Sparkles } from 'lucide-react';
+import { ScrollLink } from '@/components/scroll-link';
 
 export function HeroSection() {
   return (
@@ -7,7 +8,7 @@ export function HeroSection() {
         <div className="eyebrow"><span className="live-dot" /> ملعبك، وقتك، لعبتك</div>
         <h1>اللعب أحلى<br /><em>لما تكون جاهز.</em></h1>
         <p>احجز وقتك على الملعب بسهولة. اختر الفترة المناسبة، واجمع فريقك، وخلي الباقي علينا.</p>
-        <a className="hero-cta" href="#booking">احجز فترتك الآن <ArrowLeft size={17} /></a>
+        <ScrollLink targetId="booking" className="hero-cta">احجز فترتك الآن <ArrowLeft size={17} /></ScrollLink>
         <div className="hero-proof"><div className="proof-avatars"><span>ع</span><span>م</span><span>س</span><span>+</span></div><span>فريقك ينتظرك على الملعب</span></div>
       </div>
       <div className="hero-art" aria-hidden="true">
