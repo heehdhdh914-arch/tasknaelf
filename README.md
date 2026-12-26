@@ -38,7 +38,7 @@ src/
 - `POST /auth/register`
 - `POST /auth/login`
 - `GET /slots?date=YYYY-MM-DD`
-- `POST /bookings`
+- `POST /bookings` with `{ date, hour }`
 - `DELETE /bookings/:id`
 
 يحفظ التطبيق JWT والجلسة في `localStorage` ويرسل الرمز تلقائيًا في ترويسة `Authorization: Bearer ...` للطلبات المحمية. يدعم رد الدخول حقول `token` أو `accessToken` أو `access_token` أو `jwt`، ويدعم الفترات كمصفوفة مباشرة أو داخل `slots` أو `data`.

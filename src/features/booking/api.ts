@@ -38,10 +38,11 @@ function normalizeSlot(raw: RawSlot, index: number): Slot {
   const isMine = raw.isMine === true || raw.mine === true || raw.isMyBooking === true || raw.booking?.isMine === true;
   const availability = raw.status ?? raw.state ?? (raw.isBooked === true ? 'booked' : raw.isBooked === false ? 'available' : undefined);
   const status = isMine ? 'mine' : parseStatus(availability);
-  const bookingId = raw.bookingId ?? raw.booking?.id ?? raw.booking?._id;
+  const slotId = raw.id ?? raw._id ?? raw.slotId;
+  const bookingId = raw.bookingId ?? raw.booking?.id ?? raw.booking?._id ?? (status === 'mine' ? slotId : undefined);
 
   return {
-    id: String(raw.id ?? raw._id ?? raw.slotId ?? `${start}-${index}`),
+    id: String(slotId ?? `${start}-${index}`),
     start,
     end,
     status,
@@ -56,7 +57,8 @@ export async function fetchSlots(date: string): Promise<Slot[]> {
 }
 
 export function createBooking(slot: Slot, date: string) {
-  return apiClient.post('/bookings', { slotId: slot.id, date, startTime: slot.start });
+  const hour = Number(slot.start.split(':')[0]);
+  return apiClient.post('/bookings', { date, hour });
 }
 
 export function deleteBooking(id: string) {
