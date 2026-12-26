@@ -42,3 +42,14 @@ src/
 - `DELETE /bookings/:id`
 
 يحفظ التطبيق JWT والجلسة في `localStorage` ويرسل الرمز تلقائيًا في ترويسة `Authorization: Bearer ...` للطلبات المحمية. يدعم رد الدخول حقول `token` أو `accessToken` أو `access_token` أو `jwt`، ويدعم الفترات كمصفوفة مباشرة أو داخل `slots` أو `data`.
+
+## Cloudflare Workers
+
+Next.js builds a static export into `out/`. The root `wrangler.jsonc` publishes that folder as Cloudflare Worker Static Assets and sends unmatched navigation paths to the SPA entry point.
+
+1. Install dependencies with `npm install`.
+2. Sign in to Cloudflare with `npx wrangler login`.
+3. Check locally with `npm run preview`.
+4. Publish with `npm run deploy`.
+
+The deployment requires a Cloudflare account authorized in Wrangler. The static frontend calls the API at `NEXT_PUBLIC_API_URL` (defaults to the provided Render endpoint).
