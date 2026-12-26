@@ -52,4 +52,6 @@ Next.js builds a static export into `out/`. The root `wrangler.jsonc` publishes 
 3. Check locally with `npm run preview`.
 4. Publish with `npm run deploy`.
 
-The deployment requires a Cloudflare account authorized in Wrangler. In production, the frontend calls the same-origin `/api` Worker proxy. Leave the Cloudflare build variable `NEXT_PUBLIC_API_URL` unset or set it to `/api` so requests use that proxy. For local Next.js development, `.env.local` can point directly to the Render API.
+The deployment requires a Cloudflare account authorized in Wrangler. The frontend uses `https://tasknael.onrender.com` as its Axios base URL by default. Set `NEXT_PUBLIC_API_URL` to that Render URL in Cloudflare build variables or keep the default. The Worker also supports a same-origin `/api` proxy if `NEXT_PUBLIC_API_URL` is explicitly set to `/api`.
+
+Set the backend CORS `CLIENT_ORIGIN` to the deployed frontend origin (the `workers.dev` URL or your custom domain).

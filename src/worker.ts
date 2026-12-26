@@ -1,5 +1,5 @@
 type WorkerEnvironment = {
-  API_ORIGIN: string;
+  API_ORIGIN?: string;
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
@@ -15,12 +15,19 @@ const worker = {
       return env.ASSETS.fetch(request);
     }
 
-    const backendUrl = new URL(
-      `${requestUrl.pathname.slice('/api'.length)}${requestUrl.search}`,
-      env.API_ORIGIN,
-    );
+    const apiOrigin = env.API_ORIGIN?.trim();
+    if (!apiOrigin) {
+      return Response.json(
+        { message: 'لم يتم ضبط عنوان API بعد. أضف API_ORIGIN بعد نشر الخادم.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
 
     try {
+      const backendUrl = new URL(
+        `${requestUrl.pathname.slice('/api'.length)}${requestUrl.search}`,
+        apiOrigin,
+      );
       const upstreamRequest = new Request(backendUrl, request);
       const upstreamResponse = await fetch(upstreamRequest);
       const headers = new Headers(upstreamResponse.headers);
