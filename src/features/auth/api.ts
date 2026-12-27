@@ -50,7 +50,7 @@ async function requestSession(
   const { data } = await apiClient.post<unknown>(`/auth/${mode}`, body, { signal });
   const token = findToken(data);
   if (!token) return null;
-  return { token, user: await getProfile(signal, token) };
+  return { token, user: readProfile(asObject(data)?.user) ?? (await getProfile(signal, token)) };
 }
 
 export async function authenticate(
@@ -75,20 +75,26 @@ export async function getProfile(signal?: AbortSignal, token?: string): Promise<
     signal,
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });
-  const user = data?.user ?? data;
+  const user = readProfile(data?.user ?? data);
+  if (!user) throw new Error('تعذّر التحقق من بيانات الحساب.');
+  return user;
+}
+
+function readProfile(value: unknown): User | null {
+  const user = asObject(value);
   if (
     typeof user?.id !== 'string' ||
-    !['google', 'password'].includes(user.provider) ||
+    (user.provider !== 'google' && user.provider !== 'password') ||
     typeof user.name !== 'string' ||
     typeof user.email !== 'string' ||
     typeof user.role !== 'string'
   ) {
-    throw new Error('تعذّر التحقق من بيانات الحساب.');
+    return null;
   }
   return {
     id: user.id,
     provider: user.provider,
-    avatarUrl: user.avatarUrl ?? null,
+    avatarUrl: typeof user.avatarUrl === 'string' ? user.avatarUrl : null,
     name: user.name,
     email: user.email,
     role: user.role,
@@ -97,13 +103,16 @@ export async function getProfile(signal?: AbortSignal, token?: string): Promise<
 
 export async function googleLogin(credential: string, signal: AbortSignal): Promise<Session> {
   try {
-    const { data } = await apiClient.post<{ token: string }>(
+    const { data } = await apiClient.post<{ token: string; user?: unknown }>(
       '/auth/google',
       { credential },
       { signal },
     );
     if (!data?.token) throw new Error('تعذّر تأكيد حساب Google.');
-    return { token: data.token, user: await getProfile(signal, data.token) };
+    return {
+      token: data.token,
+      user: readProfile(data.user) ?? (await getProfile(signal, data.token)),
+    };
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 409) {
       throw new Error('هذا البريد مرتبط بحساب موجود. استخدم طريقة الدخول السابقة.');

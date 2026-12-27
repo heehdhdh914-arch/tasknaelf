@@ -11,6 +11,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ar" dir="rtl">
+      <head>
+        <link rel="preconnect" href="https://accounts.google.com" />
+      </head>
       <body>
         <SiteShell>{children}</SiteShell>
       </body>

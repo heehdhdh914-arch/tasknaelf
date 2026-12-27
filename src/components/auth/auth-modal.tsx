@@ -113,10 +113,6 @@ export function AuthModal({ onClose, onAuthenticated, admin }: AuthModalProps) {
           </button>
         </div>
       )}
-      <GoogleButton
-        busy={busy}
-        onCredential={(token) => void submit((signal) => googleLogin(token, signal))}
-      />
       <form onSubmit={handleSubmit}>
         {mode === 'register' && (
           <label>
@@ -171,6 +167,11 @@ export function AuthModal({ onClose, onAuthenticated, admin }: AuthModalProps) {
           )}
         </button>
       </form>
+      <div className="auth-divider">أو</div>
+      <GoogleButton
+        busy={busy}
+        onCredential={(token) => void submit((signal) => googleLogin(token, signal))}
+      />
       <div className="auth-safe">
         <ShieldCheck size={15} /> بياناتك محمية وتستخدم لحجزك فقط
       </div>
