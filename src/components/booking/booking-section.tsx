@@ -12,14 +12,13 @@ import {
 } from 'lucide-react';
 import { useSiteSession } from '@/components/landing/site-shell';
 import { Suspense, type ReactNode } from 'react';
-import type { User } from '@/features/auth/types';
 import { useBookingSlots } from '@/features/booking/use-booking-slots';
 import { formatLongDate } from '@/lib/date';
 import { DateControls } from './date-controls';
 import { SlotGrid } from './slot-grid';
 
 export function BookingSection() {
-  const { user, onLogin } = useSiteSession();
+  const { user, onLogin, checking } = useSiteSession();
   return (
     <section className="booking-section" id="booking">
       <div className="section-heading">
@@ -33,22 +32,24 @@ export function BookingSection() {
           <p>كل فترة مدتها ساعة واحدة. احجزها الآن وخلي الملعب علينا.</p>
         </div>
         <div className="open-status">
-          <span className="live-dot" /> <bdi dir="ltr">10:00 – 24:00 UTC</bdi>
+          <span className="live-dot" /> <bdi dir="ltr">13:00 – 03:00</bdi> إسطنبول
         </div>
       </div>
 
-      {!user ? (
+      {checking ? (
+        <LoadingMessage />
+      ) : !user ? (
         <SignInPrompt onLogin={onLogin} />
       ) : (
         <Suspense fallback={<LoadingMessage />}>
-          <DailySchedule key={user.email} user={user} />
+          <DailySchedule key={user.email} />
         </Suspense>
       )}
     </section>
   );
 }
 
-function DailySchedule({ user }: { user: User }) {
+function DailySchedule() {
   const {
     date,
     now,
@@ -63,7 +64,7 @@ function DailySchedule({ user }: { user: User }) {
     selectSlot,
     refresh,
     dismissNotice,
-  } = useBookingSlots(user);
+  } = useBookingSlots();
   const onRefresh = () => void refresh();
 
   return (
@@ -74,7 +75,7 @@ function DailySchedule({ user }: { user: User }) {
           <div>
             <h3>الفترات المتاحة</h3>
             <span>
-              {formatLongDate(date)} <i>·</i> ١٠:٠٠ ص — ١٢:٠٠ ص (UTC)
+              {formatLongDate(date)} <i>·</i> بتوقيت إسطنبول
             </span>
           </div>
           <SlotLegend />
@@ -100,7 +101,7 @@ function DailySchedule({ user }: { user: User }) {
         ) : slots.length === 0 && !error ? (
           <EmptyMessage onRefresh={onRefresh} />
         ) : (
-          <SlotGrid now={now} date={date} slots={slots} busyId={busyId} onSelect={selectSlot} />
+          <SlotGrid now={now} slots={slots} busyId={busyId} onSelect={selectSlot} />
         )}
         <div className="slots-foot">
           <span>

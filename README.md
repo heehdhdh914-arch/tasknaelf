@@ -37,11 +37,14 @@ src/
 
 - `POST /auth/register`
 - `POST /auth/login`
+- `POST /auth/google`
+- `GET /auth/me`
+- `GET /admin?page=1&limit=25` مع فلتر اختياري `date`
 - `GET /slots?date=YYYY-MM-DD`
 - `POST /bookings` with `{ date, hour }`
 - `DELETE /bookings/:id`
 
-يحفظ التطبيق JWT والجلسة في `localStorage` ويرسل الرمز تلقائيًا في ترويسة `Authorization: Bearer ...` للطلبات المحمية. يدعم رد الدخول حقول `token` أو `accessToken` أو `access_token` أو `jwt`، ويدعم الفترات كمصفوفة مباشرة أو داخل `slots` أو `data`.
+يحفظ التطبيق JWT في `localStorage` ويرسل الرمز تلقائيًا في ترويسة `Authorization: Bearer ...` للطلبات المحمية. يدعم رد الدخول حقول `token` أو `accessToken` أو `access_token` أو `jwt`، ويدعم الفترات كمصفوفة مباشرة أو داخل `slots` أو `data`.
 
 ## Cloudflare Workers
 
@@ -54,4 +57,8 @@ Next.js builds a static export into `out/`. The root `wrangler.jsonc` publishes 
 
 The deployment requires a Cloudflare account authorized in Wrangler.
 
-Use `NEXT_PUBLIC_API_URL=/api` at build time or omit it. A direct API URL bypasses the proxy and requires the frontend origin in the backend's `CLIENT_ORIGIN`. All slot times are UTC. For cancellation across devices, return `bookingId` on each user's own slots (`status: "mine"`).
+Use `NEXT_PUBLIC_API_URL=/api` at build time or omit it. A direct API URL bypasses the proxy and requires the frontend origin in the backend's `CLIENT_ORIGIN`.
+
+Set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` before building using the public client ID in `.env.example`. Add the development and deployed origins to the Google OAuth client's authorized JavaScript origins. The backend must accept the same client ID.
+
+The API uses UTC. The booking calendar and admin date filter combine two UTC dates to show an Istanbul calendar day. Cancellation uses the bookingId returned for each owned slot. The static /admin page requests booking data only after the admin role is verified. The backend must enforce admin access on every request.

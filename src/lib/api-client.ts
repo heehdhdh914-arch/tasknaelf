@@ -10,9 +10,12 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined' && !config.url?.startsWith('/auth/')) {
+  if (
+    typeof window !== 'undefined' &&
+    !['/auth/login', '/auth/register', '/auth/google'].includes(config.url ?? '')
+  ) {
     const token = localStorage.getItem(SESSION_TOKEN_KEY);
-    if (token) config.headers.Authorization = `Bearer ${token}`;
+    if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });

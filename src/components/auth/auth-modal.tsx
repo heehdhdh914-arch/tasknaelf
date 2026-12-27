@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Footprints, LoaderCircle, ShieldCheck, X } from 'lucide-react';
-import { authenticate } from '@/features/auth/api';
+import { GoogleButton } from './google-button';
+import { authenticate, googleLogin } from '@/features/auth/api';
 import type { AuthMode, Session } from '@/features/auth/types';
 import { getErrorMessage } from '@/lib/api-client';
 
@@ -30,28 +31,35 @@ export function AuthModal({ onClose, onAuthenticated }: AuthModalProps) {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
-    const controller = new AbortController();
-    request.current = controller;
-    setBusy(true);
-    setError('');
     const formData = new FormData(event.currentTarget);
     const values = {
       name: String(formData.get('name') || '').trim(),
       email: String(formData.get('email') || '').trim(),
       password: String(formData.get('password') || ''),
     };
-    try {
+    void submit(async (signal) => {
       if (mode === 'register' && values.name.length < 2) {
         throw new Error('أدخل اسمًا من حرفين على الأقل.');
       }
-      const session = await authenticate(mode, values, controller.signal);
+      return authenticate(mode, values, signal);
+    });
+  }
+
+  async function submit(login: (signal: AbortSignal) => Promise<Session>) {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setError('');
+    try {
+      const session = await login(controller.signal);
       if (controller.signal.aborted) return;
       onAuthenticated(session);
       onClose();
     } catch (cause) {
       setError(getErrorMessage(cause));
     } finally {
+      request.current = null;
       setBusy(false);
     }
   }
@@ -102,6 +110,10 @@ export function AuthModal({ onClose, onAuthenticated }: AuthModalProps) {
             حساب جديد
           </button>
         </div>
+        <GoogleButton
+          busy={busy}
+          onCredential={(token) => void submit((signal) => googleLogin(token, signal))}
+        />
         <form onSubmit={handleSubmit}>
           {mode === 'register' && (
             <label>

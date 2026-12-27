@@ -1,16 +1,13 @@
+import { istanbulDate, istanbulTime, utcDates } from '@/lib/date';
 import { apiClient } from '@/lib/api-client';
 import type { Slot, SlotStatus } from './types';
 
 type RawSlot = {
-  id?: string;
-  _id?: string;
-  slotId?: string;
+  startAt?: string;
   startTime?: string | number;
   start?: string | number;
   time?: string | number;
   hour?: string | number;
-  endTime?: string;
-  end?: string;
   status?: string;
   state?: string;
   isBooked?: boolean;
@@ -29,15 +26,18 @@ function parseStatus(value: string | undefined): SlotStatus {
   return 'booked';
 }
 
-function normalizeSlot(raw: RawSlot, index: number): Slot {
-  const startValue = String(raw.hour ?? raw.startTime ?? raw.start ?? raw.time ?? '');
+function normalizeSlot(raw: RawSlot, date: string): Slot {
+  const startValue = String(
+    raw.hour ?? raw.startAt ?? raw.startTime ?? raw.start ?? raw.time ?? '',
+  );
   const timeMatch = startValue.match(/(?:^|T)(\d{1,2})(?::00)?(?::00(?:\.\d+)?)?Z?$/);
   const hour = Number(timeMatch?.[1]);
-  if (!Number.isInteger(hour) || hour < 10 || hour > 23) {
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
     throw new Error('وقت الفترة غير صالح.');
   }
-  const start = `${hour}:00`;
-  const end = String(raw.endTime ?? raw.end ?? `${String((hour + 1) % 24).padStart(2, '0')}:00`);
+  const startAt = Date.parse(`${date}T${String(hour).padStart(2, '0')}:00:00Z`);
+  const start = istanbulTime(startAt);
+  const end = istanbulTime(startAt + 3600000);
   const isMine =
     raw.isMine === true ||
     raw.mine === true ||
@@ -48,15 +48,11 @@ function normalizeSlot(raw: RawSlot, index: number): Slot {
     raw.state ??
     (raw.isBooked === true ? 'booked' : raw.isBooked === false ? 'available' : undefined);
   const status = isMine ? 'mine' : parseStatus(availability);
-  const slotId = raw.id ?? raw._id ?? raw.slotId;
-  const bookingId =
-    raw.bookingId ??
-    raw.booking?.id ??
-    raw.booking?._id ??
-    (status === 'mine' ? slotId : undefined);
+  const bookingId = raw.bookingId ?? raw.booking?.id ?? raw.booking?._id;
 
   return {
-    id: String(slotId ?? `${start}-${index}`),
+    id: String(startAt),
+    startAt,
     start,
     end,
     status,
@@ -65,17 +61,28 @@ function normalizeSlot(raw: RawSlot, index: number): Slot {
 }
 
 export async function fetchSlots(date: string, signal: AbortSignal): Promise<Slot[]> {
-  const { data } = await apiClient.get<SlotsResponse>('/slots', { params: { date }, signal });
-  const rows = Array.isArray(data) ? data : (data?.slots ?? data?.data);
-  if (!Array.isArray(rows)) throw new Error('تعذّر قراءة فترات الملعب.');
-  return rows.map(normalizeSlot);
+  const days = await Promise.all(
+    utcDates(date).map(async (utcDate) => {
+      const { data } = await apiClient.get<SlotsResponse>('/slots', {
+        params: { date: utcDate },
+        signal,
+      });
+      const rows = Array.isArray(data) ? data : (data?.slots ?? data?.data);
+      if (!Array.isArray(rows)) throw new Error('تعذّر قراءة فترات الملعب.');
+      return rows.map((row) => normalizeSlot(row, utcDate));
+    }),
+  );
+  return days
+    .flat()
+    .filter((slot) => istanbulDate(slot.startAt) === date)
+    .sort((a, b) => a.startAt - b.startAt);
 }
 
-export function createBooking(slot: Slot, date: string) {
-  const hour = Number(slot.start.split(':')[0]);
-  return apiClient.post<{ booking?: { id: string }; bookingId?: string }>('/bookings', {
-    date,
-    hour,
+export function createBooking(slot: Slot) {
+  const utc = new Date(slot.startAt);
+  return apiClient.post('/bookings', {
+    date: utc.toISOString().slice(0, 10),
+    hour: utc.getUTCHours(),
   });
 }
 

@@ -4,18 +4,17 @@ import { Check, Clock3, LoaderCircle, LockKeyhole } from 'lucide-react';
 import type { Slot } from '@/features/booking/types';
 
 type SlotGridProps = {
-  date: string;
   now: number;
   slots: Slot[];
   busyId: string | null;
   onSelect: (slot: Slot) => void;
 };
 
-export function SlotGrid({ date, now, slots, busyId, onSelect }: SlotGridProps) {
+export function SlotGrid({ now, slots, busyId, onSelect }: SlotGridProps) {
   return (
     <div className="slot-grid">
       {slots.map((slot) => {
-        const remaining = Date.parse(`${date}T${slot.start}:00Z`) - now;
+        const remaining = slot.startAt - now;
         const expired = remaining <= 0;
         const mine = slot.status === 'mine';
         const locked = mine && remaining < 2 * 60 * 60 * 1000;

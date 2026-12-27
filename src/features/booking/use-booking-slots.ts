@@ -3,12 +3,11 @@
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createBooking, deleteBooking, fetchSlots } from './api';
-import type { User } from '@/features/auth/types';
 import type { Slot } from './types';
 import { getToday } from '@/lib/date';
 import { getErrorMessage } from '@/lib/api-client';
 
-export function useBookingSlots(user: User) {
+export function useBookingSlots() {
   const [now, setNow] = useState(Date.now);
   const params = useSearchParams();
   const selected = params.get('date') ?? '';
@@ -71,25 +70,19 @@ export function useBookingSlots(user: User) {
     setBusyId(slot.id);
     setError('');
     setNotice('');
-    // Older /slots responses omit bookingId. Keep the create response for this browser.
-    const key = `saha_booking:${user.email}:${date}:${slot.start}`;
     let actionError = '';
     try {
-      const remaining = Date.parse(`${date}T${slot.start}:00Z`) - Date.now();
+      const remaining = slot.startAt - Date.now();
       if (slot.status === 'available') {
         if (remaining <= 0) throw new Error('لا يمكن حجز فترة بدأت أو انتهت.');
-        const { data } = await createBooking(slot, date);
-        const id = data.booking?.id ?? data.bookingId;
-        if (id) localStorage.setItem(key, id);
+        await createBooking(slot);
         if (!view.signal.aborted) setNotice(`تم حجز الفترة ${slot.start} بنجاح. نراك في الملعب!`);
       } else {
         if (remaining < 2 * 60 * 60 * 1000) {
           throw new Error('يمكن الإلغاء قبل بدء الفترة بساعتين على الأقل.');
         }
-        const id = slot.bookingId || localStorage.getItem(key);
-        if (!id) throw new Error('معرّف الحجز غير متوفر. جرّب الإلغاء من المتصفح الذي حجزت منه.');
-        await deleteBooking(id);
-        localStorage.removeItem(key);
+        if (!slot.bookingId) throw new Error('معرّف الحجز غير متوفر. حدّث القائمة وحاول مجددًا.');
+        await deleteBooking(slot.bookingId);
         if (!view.signal.aborted) setNotice(`تم إلغاء حجز الفترة ${slot.start}.`);
       }
     } catch (cause) {
@@ -110,7 +103,7 @@ export function useBookingSlots(user: User) {
   }, []);
 
   const availableCount = slots.filter(
-    (slot) => slot.status === 'available' && Date.parse(`${date}T${slot.start}:00Z`) > now,
+    (slot) => slot.status === 'available' && slot.startAt > now,
   ).length;
 
   return {

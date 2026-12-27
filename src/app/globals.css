@@ -1736,3 +1736,38 @@ body {
     height: 66px;
   }
 }
+
+.google-button {
+  margin: 16px auto;
+  min-height: 40px;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+.modal-backdrop {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: safe center;
+}
+.access-state {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 80px 0;
+  text-align: center;
+}
+.access-state button,
+.access-state a {
+  background: var(--green);
+  color: white;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 12px;
+}
+@media (max-width: 700px) {
+  .auth-modal input {
+    font-size: 16px;
+  }
+  .auth-modal {
+    padding: 20px 16px;
+  }
+}

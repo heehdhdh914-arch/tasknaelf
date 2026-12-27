@@ -7,12 +7,13 @@ import { ArrowLeft, Footprints, LogOut, Menu, UserRound, X } from 'lucide-react'
 import type { User } from '@/features/auth/types';
 
 type SiteHeaderProps = {
+  checking: boolean;
   user: User | null;
   onLogin: () => void;
   onLogout: () => void;
 };
 
-export function SiteHeader({ user, onLogin, onLogout }: SiteHeaderProps) {
+export function SiteHeader({ checking, user, onLogin, onLogout }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const closeMenu = () => setMobileNavOpen(false);
@@ -45,6 +46,7 @@ export function SiteHeader({ user, onLogin, onLogout }: SiteHeaderProps) {
           ['/', 'الرئيسية'],
           ['/booking', 'الحجز'],
           ['/how', 'كيف يعمل'],
+          ...(user?.role === 'admin' ? [['/admin', 'لوحة الإدارة']] : []),
         ].map(([href, label]) => (
           <Link
             key={href}
@@ -80,6 +82,7 @@ export function SiteHeader({ user, onLogin, onLogout }: SiteHeaderProps) {
         ) : (
           <button
             className="login-button"
+            disabled={checking}
             onClick={() => {
               closeMenu();
               onLogin();

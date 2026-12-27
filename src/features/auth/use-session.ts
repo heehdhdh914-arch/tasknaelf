@@ -1,57 +1,79 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { apiClient, SESSION_TOKEN_KEY, SESSION_USER_KEY } from '@/lib/api-client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { apiClient, getErrorMessage, SESSION_TOKEN_KEY, SESSION_USER_KEY } from '@/lib/api-client';
+import { getProfile } from './api';
 import type { Session, User } from './types';
 
 export function useSession() {
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
-  useEffect(() => {
-    function restore(event?: StorageEvent) {
-      if (event?.key && ![SESSION_USER_KEY, SESSION_TOKEN_KEY].includes(event.key)) return;
-      try {
-        const token = localStorage.getItem(SESSION_TOKEN_KEY);
-        const saved = JSON.parse(localStorage.getItem(SESSION_USER_KEY) || 'null');
-        if (token && typeof saved?.name === 'string' && typeof saved.email === 'string') {
-          setUser(saved);
-          return;
-        }
-      } catch {
-        // A damaged or inaccessible session should still allow sign-in.
-      }
-      setUser(null);
-    }
+  const [checking, setChecking] = useState(true);
+  const [error, setError] = useState('');
+  const [denied, setDenied] = useState(false);
+  const pending = useRef<AbortController | null>(null);
 
-    restore();
-    window.addEventListener('storage', restore);
+  const reset = useCallback((next: User | null) => {
+    pending.current?.abort();
+    setUser(next);
+    setChecking(false);
+    setDenied(false);
+    setError('');
+  }, []);
+
+  const signOut = useCallback(() => {
+    localStorage.removeItem(SESSION_TOKEN_KEY);
+    localStorage.removeItem(SESSION_USER_KEY);
+    reset(null);
+  }, [reset]);
+
+  const restore = useCallback(async () => {
+    reset(null);
+    const controller = new AbortController();
+    pending.current = controller;
+    try {
+      const token = localStorage.getItem(SESSION_TOKEN_KEY);
+      if (!token) return;
+      setChecking(true);
+      const profile = await getProfile(controller.signal, token);
+      if (!controller.signal.aborted && token === localStorage.getItem(SESSION_TOKEN_KEY))
+        setUser(profile);
+    } catch (cause) {
+      if (!controller.signal.aborted) setError(getErrorMessage(cause));
+    } finally {
+      if (!controller.signal.aborted) setChecking(false);
+    }
+  }, [reset]);
+
+  useEffect(() => setDenied(false), [pathname]);
+
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (!event.key || event.key === SESSION_TOKEN_KEY) void restore();
+    }
+    window.addEventListener('storage', sync);
     const interceptor = apiClient.interceptors.response.use(undefined, (error) => {
       const authorization = error.config?.headers?.Authorization;
-      if (
-        error.response?.status === 401 &&
-        authorization &&
-        authorization === `Bearer ${localStorage.getItem(SESSION_TOKEN_KEY)}`
-      ) {
-        signOut();
+      if (!authorization || authorization === `Bearer ${localStorage.getItem(SESSION_TOKEN_KEY)}`) {
+        if (authorization && error.response?.status === 401) signOut();
+        if (error.response?.status === 403) setDenied(true);
       }
       return Promise.reject(error);
     });
+    void restore();
     return () => {
-      window.removeEventListener('storage', restore);
+      pending.current?.abort();
+      window.removeEventListener('storage', sync);
       apiClient.interceptors.response.eject(interceptor);
     };
-  }, []);
+  }, [restore, signOut]);
 
   function saveSession(session: Session) {
     localStorage.setItem(SESSION_TOKEN_KEY, session.token);
-    localStorage.setItem(SESSION_USER_KEY, JSON.stringify(session.user));
-    setUser(session.user);
-  }
-
-  function signOut() {
-    localStorage.removeItem(SESSION_TOKEN_KEY);
     localStorage.removeItem(SESSION_USER_KEY);
-    setUser(null);
+    reset(session.user);
   }
 
-  return { user, saveSession, signOut };
+  return { user, checking, error, denied, restore, saveSession, signOut };
 }
