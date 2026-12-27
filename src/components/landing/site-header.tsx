@@ -1,10 +1,11 @@
 'use client';
 
+import { canAccessAdmin } from '@/features/auth/access';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Avatar } from '@/components/account/shared';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Footprints, LogOut, Menu, ChevronDown, X } from 'lucide-react';
+import { ArrowLeft, Footprints, LayoutDashboard, LogOut, Menu, ChevronDown, X } from 'lucide-react';
 import type { User } from '@/features/auth/types';
 
 type SiteHeaderProps = {
@@ -60,7 +61,6 @@ export function SiteHeader({ checking, user, onLogin, onLogout }: SiteHeaderProp
           ['/', 'الرئيسية'],
           ['/booking', 'الحجز'],
           ['/how', 'كيف يعمل'],
-          ...(user?.role === 'admin' ? [['/admin', 'لوحة الإدارة']] : []),
         ].map(([href, label]) => (
           <Link
             key={href}
@@ -73,6 +73,18 @@ export function SiteHeader({ checking, user, onLogin, onLogout }: SiteHeaderProp
         ))}
       </nav>
       <div className="top-actions">
+        {canAccessAdmin(user) && (
+          <Link
+            href="/admin"
+            className="login-button admin-shortcut"
+            aria-label="لوحة الإدارة"
+            aria-current={pathname === '/admin' ? 'page' : undefined}
+            onClick={closeMenu}
+          >
+            <LayoutDashboard size={17} aria-hidden="true" />
+            <span>لوحة الإدارة</span>
+          </Link>
+        )}
         {user ? (
           <div
             ref={profile}
@@ -100,7 +112,7 @@ export function SiteHeader({ checking, user, onLogin, onLogout }: SiteHeaderProp
                 <Link href="/settings#profile">ملفي الشخصي</Link>
                 <Link href="/my-bookings">حجوزاتي</Link>
                 <Link href="/settings">إعدادات الحساب</Link>
-                {user.role === 'admin' && <Link href="/admin">لوحة الإدارة</Link>}
+                {canAccessAdmin(user) && <Link href="/admin">لوحة الإدارة</Link>}
                 <button onClick={onLogout}>
                   <LogOut size={16} /> تسجيل الخروج
                 </button>

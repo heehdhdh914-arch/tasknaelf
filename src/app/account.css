@@ -384,3 +384,24 @@
     padding-inline: 8px;
   }
 }
+.admin-shortcut {
+  gap: 7px;
+  white-space: nowrap;
+  min-height: 42px;
+}
+.admin-shortcut svg {
+  color: var(--lime);
+}
+@media (max-width: 920px) {
+  .admin-shortcut {
+    padding: 10px;
+  }
+  .admin-shortcut ~ .profile-menu .user-pill > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .admin-shortcut svg {
+    display: none;
+  }
+}

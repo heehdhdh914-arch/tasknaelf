@@ -1,5 +1,6 @@
 'use client';
 
+import { canAccessAdmin } from '@/features/auth/access';
 import { useEffect, useState } from 'react';
 import { CalendarDays, LoaderCircle, RefreshCw } from 'lucide-react';
 import { useSiteSession } from '@/components/landing/site-shell';
@@ -10,7 +11,7 @@ import styles from './panel.module.css';
 
 export default function AdminPage() {
   const { user } = useSiteSession();
-  return user?.role === 'admin' ? <Dashboard key={user.id ?? user.email} /> : null;
+  return user && canAccessAdmin(user) ? <Dashboard key={user.id} /> : null;
 }
 
 function Dashboard() {

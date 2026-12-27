@@ -1,5 +1,6 @@
 'use client';
 
+import { canAccessAdmin } from '@/features/auth/access';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -73,7 +74,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         }}
       >
         <main>
-          {session.denied || (admin && session.user && session.user.role !== 'admin') ? (
+          {session.denied || (admin && session.user && !canAccessAdmin(session.user)) ? (
             <section className="access-state" role="alert">
               <h1>403 · الوصول غير مسموح</h1>
               <p>ليس لديك صلاحية للوصول إلى هذا المحتوى.</p>

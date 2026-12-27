@@ -84,7 +84,7 @@ export function AuthModal({ onClose, onAuthenticated, admin }: AuthModalProps) {
       </h2>
       <p>
         {admin
-          ? 'سجّل الدخول بحساب المسؤول للمتابعة.'
+          ? 'أدخل البريد الإلكتروني وكلمة المرور لحساب المسؤول.'
           : mode === 'login'
             ? 'سجّل دخولك وتابع حجزك القادم.'
             : 'أنشئ حسابك واحجز ملعبك بكل سهولة.'}
@@ -167,11 +167,15 @@ export function AuthModal({ onClose, onAuthenticated, admin }: AuthModalProps) {
           )}
         </button>
       </form>
-      <div className="auth-divider">أو</div>
-      <GoogleButton
-        busy={busy}
-        onCredential={(token) => void submit((signal) => googleLogin(token, signal))}
-      />
+      {!admin && (
+        <>
+          <div className="auth-divider">أو</div>
+          <GoogleButton
+            busy={busy}
+            onCredential={(token) => void submit((signal) => googleLogin(token, signal))}
+          />
+        </>
+      )}
       <div className="auth-safe">
         <ShieldCheck size={15} /> بياناتك محمية وتستخدم لحجزك فقط
       </div>

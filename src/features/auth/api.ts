@@ -109,10 +109,11 @@ export async function googleLogin(credential: string, signal: AbortSignal): Prom
       { signal },
     );
     if (!data?.token) throw new Error('تعذّر تأكيد حساب Google.');
-    return {
-      token: data.token,
-      user: readProfile(data.user) ?? (await getProfile(signal, data.token)),
-    };
+    const user = readProfile(data.user) ?? (await getProfile(signal, data.token));
+    if (user.role === 'admin') {
+      throw new Error('استخدم البريد الإلكتروني وكلمة المرور للدخول بحساب المسؤول.');
+    }
+    return { token: data.token, user };
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 409) {
       throw new Error('هذا البريد مرتبط بحساب موجود. استخدم طريقة الدخول السابقة.');
