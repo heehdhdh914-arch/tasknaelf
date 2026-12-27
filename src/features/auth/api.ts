@@ -41,29 +41,6 @@ function findToken(value: unknown, depth = 0): string | null {
   return null;
 }
 
-function findUser(value: unknown, values: AuthValues, depth = 0): Session['user'] {
-  const object = asObject(value);
-  if (object && depth < 4) {
-    const candidate = asObject(object.user) ?? asObject(object.profile);
-    if (candidate) {
-      return {
-        id: typeof candidate.id === 'string' ? candidate.id : undefined,
-        role: typeof candidate.role === 'string' ? candidate.role : '',
-        name: String(
-          candidate.name ?? candidate.username ?? values.name ?? values.email.split('@')[0],
-        ),
-        email: String(candidate.email ?? values.email),
-      };
-    }
-    for (const field of wrapperFields) {
-      const nested = asObject(object[field]);
-      if (nested) return findUser(nested, values, depth + 1);
-    }
-  }
-
-  return { role: '', name: values.name || values.email.split('@')[0], email: values.email };
-}
-
 async function requestSession(
   mode: AuthMode,
   values: AuthValues,
@@ -73,8 +50,7 @@ async function requestSession(
   const { data } = await apiClient.post<unknown>(`/auth/${mode}`, body, { signal });
   const token = findToken(data);
   if (!token) return null;
-  const user = findUser(data, values);
-  return { token, user: user.role ? user : await getProfile(signal, token) };
+  return { token, user: await getProfile(signal, token) };
 }
 
 export async function authenticate(
@@ -101,20 +77,33 @@ export async function getProfile(signal?: AbortSignal, token?: string): Promise<
   });
   const user = data?.user ?? data;
   if (
-    typeof user?.name !== 'string' ||
+    typeof user?.id !== 'string' ||
+    !['google', 'password'].includes(user.provider) ||
+    typeof user.name !== 'string' ||
     typeof user.email !== 'string' ||
     typeof user.role !== 'string'
   ) {
     throw new Error('تعذّر التحقق من بيانات الحساب.');
   }
-  return { id: user.id, name: user.name, email: user.email, role: user.role };
+  return {
+    id: user.id,
+    provider: user.provider,
+    avatarUrl: user.avatarUrl ?? null,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
 }
 
 export async function googleLogin(credential: string, signal: AbortSignal): Promise<Session> {
   try {
-    const { data } = await apiClient.post<Session>('/auth/google', { credential }, { signal });
-    if (!data?.token || !data.user?.role) throw new Error('تعذّر تأكيد حساب Google.');
-    return data;
+    const { data } = await apiClient.post<{ token: string }>(
+      '/auth/google',
+      { credential },
+      { signal },
+    );
+    if (!data?.token) throw new Error('تعذّر تأكيد حساب Google.');
+    return { token: data.token, user: await getProfile(signal, data.token) };
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 409) {
       throw new Error('هذا البريد مرتبط بحساب موجود. استخدم طريقة الدخول السابقة.');

@@ -1,5 +1,7 @@
 export type User = {
-  id?: string;
+  id: string;
+  provider: 'google' | 'password';
+  avatarUrl: string | null;
   role: string;
   name: string;
   email: string;

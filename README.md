@@ -39,6 +39,11 @@ src/
 - `POST /auth/login`
 - `POST /auth/google`
 - `GET /auth/me`
+- `PATCH /auth/me`
+- `DELETE /auth/me` مع كلمة المرور الحالية أو رمز Google حديث
+- `POST /auth/change-password`
+- `POST /auth/logout-all`
+- `GET /bookings/me?status=all&page=1&limit=20`
 - `GET /admin?page=1&limit=25` مع فلتر اختياري `date`
 - `GET /slots?date=YYYY-MM-DD`
 - `POST /bookings` with `{ date, hour }`

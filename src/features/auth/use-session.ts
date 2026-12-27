@@ -6,7 +6,7 @@ import { apiClient, getErrorMessage, SESSION_TOKEN_KEY, SESSION_USER_KEY } from 
 import { getProfile } from './api';
 import type { Session, User } from './types';
 
-export function useSession() {
+export function useSession(notify: (message: string) => void) {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
@@ -56,8 +56,11 @@ export function useSession() {
     const interceptor = apiClient.interceptors.response.use(undefined, (error) => {
       const authorization = error.config?.headers?.Authorization;
       if (!authorization || authorization === `Bearer ${localStorage.getItem(SESSION_TOKEN_KEY)}`) {
-        if (authorization && error.response?.status === 401) signOut();
-        if (error.response?.status === 403) setDenied(true);
+        if (authorization && error.response?.status === 401) {
+          signOut();
+          notify('انتهت جلستك. سجّل الدخول مجددًا.');
+        }
+        if (error.response?.status === 403 && error.config?.method === 'get') setDenied(true);
       }
       return Promise.reject(error);
     });
@@ -67,7 +70,7 @@ export function useSession() {
       window.removeEventListener('storage', sync);
       apiClient.interceptors.response.eject(interceptor);
     };
-  }, [restore, signOut]);
+  }, [notify, restore, signOut]);
 
   function saveSession(session: Session) {
     localStorage.setItem(SESSION_TOKEN_KEY, session.token);
@@ -75,5 +78,9 @@ export function useSession() {
     reset(session.user);
   }
 
-  return { user, checking, error, denied, restore, saveSession, signOut };
+  function updateProfile(profile: User) {
+    setUser((current) => (current?.id === profile.id ? profile : current));
+  }
+
+  return { user, updateProfile, checking, error, denied, restore, saveSession, signOut };
 }

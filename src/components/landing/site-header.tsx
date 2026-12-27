@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
-import { ArrowLeft, Footprints, LogOut, Menu, UserRound, X } from 'lucide-react';
+import { Avatar } from '@/components/account/shared';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Footprints, LogOut, Menu, ChevronDown, X } from 'lucide-react';
 import type { User } from '@/features/auth/types';
 
 type SiteHeaderProps = {
@@ -16,7 +17,20 @@ type SiteHeaderProps = {
 export function SiteHeader({ checking, user, onLogin, onLogout }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const closeMenu = () => setMobileNavOpen(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profile = useRef<HTMLDivElement>(null);
+  const closeMenu = () => {
+    setMobileNavOpen(false);
+    setProfileOpen(false);
+  };
+  useEffect(() => {
+    function outside(event: PointerEvent) {
+      if (!profile.current?.contains(event.target as Node)) setProfileOpen(false);
+    }
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, []);
+  useEffect(closeMenu, [pathname, user?.id]);
 
   return (
     <header
@@ -60,25 +74,39 @@ export function SiteHeader({ checking, user, onLogin, onLogout }: SiteHeaderProp
       </nav>
       <div className="top-actions">
         {user ? (
-          <>
-            <div className="user-pill">
-              <span className="avatar">
-                <UserRound size={16} />
-              </span>
-              <span>{user.name}</span>
-            </div>
+          <div
+            ref={profile}
+            className="profile-menu"
+            onBlur={(event) => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+                setProfileOpen(false);
+            }}
+          >
             <button
-              className="logout-button"
+              className="user-pill"
+              aria-label="قائمة الحساب"
+              aria-expanded={profileOpen}
               onClick={() => {
-                closeMenu();
-                onLogout();
+                setMobileNavOpen(false);
+                setProfileOpen(!profileOpen);
               }}
-              title="تسجيل الخروج"
-              aria-label="تسجيل الخروج"
             >
-              <LogOut size={17} />
+              <Avatar user={user} />
+              <ChevronDown size={15} />
+              <span>{user.name}</span>
             </button>
-          </>
+            {profileOpen && (
+              <div className="profile-links" onClick={closeMenu}>
+                <Link href="/settings#profile">ملفي الشخصي</Link>
+                <Link href="/my-bookings">حجوزاتي</Link>
+                <Link href="/settings">إعدادات الحساب</Link>
+                {user.role === 'admin' && <Link href="/admin">لوحة الإدارة</Link>}
+                <button onClick={onLogout}>
+                  <LogOut size={16} /> تسجيل الخروج
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <button
             className="login-button"

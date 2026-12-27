@@ -38,10 +38,22 @@ export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as { message?: string; error?: string } | undefined;
     const message = data?.message ?? data?.error;
+    if (error.response?.status === 403)
+      return 'تعذّر التحقق من هويتك أو لا تملك صلاحية هذا الإجراء.';
+    if (
+      error.response?.status === 409 &&
+      error.config?.url === '/auth/me' &&
+      error.config.method === 'delete'
+    )
+      return 'لا يمكن حذف الحساب مع وجود حجز جارٍ أو قادم. ألغِ الحجوزات المتاحة للإلغاء أو انتظر انتهاءها.';
+    if (error.response?.status === 409 && error.config?.method === 'delete')
+      return 'لم يعد بالإمكان إلغاء هذا الحجز. حدّث القائمة للتحقق من حالته.';
     if (typeof message === 'string' && message.trim()) return messages.get(message) ?? message;
     if (error.response?.status === 401) return 'انتهت جلستك. سجّل الدخول من جديد.';
     if (error.response?.status === 409)
-      return 'هذه الفترة محجوزة بالفعل. حدّث القائمة واختر فترة أخرى.';
+      return error.config?.url === '/bookings'
+        ? 'هذه الفترة محجوزة بالفعل. حدّث القائمة واختر فترة أخرى.'
+        : 'تعذّر إتمام الطلب بسبب تعارض في البيانات. راجع بياناتك وحاول مجددًا.';
     if (error.code === 'ECONNABORTED') return 'استغرق الاتصال وقتًا طويلًا. حاول مرة أخرى.';
     if (!error.response)
       return 'تعذّر الوصول إلى خادم الحجوزات. قد يكون الخادم غير متاح مؤقتًا أو إعداد الاتصال بحاجة إلى مراجعة.';

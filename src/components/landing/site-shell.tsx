@@ -1,18 +1,23 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AuthModal } from '@/components/auth/auth-modal';
 import { SiteFooter } from '@/components/landing/site-footer';
 import { SiteHeader } from '@/components/landing/site-header';
 import { useSession } from '@/features/auth/use-session';
-import type { User } from '@/features/auth/types';
+import { Skeleton } from '@/components/account/shared';
+import type { Session, User } from '@/features/auth/types';
 
 const SessionContext = createContext<{
   user: User | null;
   checking: boolean;
   onLogin: () => void;
+  saveSession: (session: Session) => void;
+  updateProfile: (profile: User) => void;
+  signOut: () => void;
+  notify: (message: string) => void;
 } | null>(null);
 
 export function useSiteSession() {
@@ -22,10 +27,18 @@ export function useSiteSession() {
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
-  const session = useSession();
+  const [toast, setToast] = useState<{ message: string } | null>(null);
+  const notify = useCallback((message: string) => setToast({ message }), []);
+  const session = useSession(notify);
   const path = usePathname();
   const admin = path === '/admin';
-  const protectedPage = admin || path === '/booking';
+  const restricted = admin || path === '/settings' || path === '/my-bookings';
+  const protectedPage = restricted || path === '/booking' || path === '/login';
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
   const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
@@ -33,6 +46,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, [session.denied, session.user]);
 
   function openLogin() {
+    if (restricted || path === '/login') {
+      document.querySelector<HTMLInputElement>('.login-panel input[name="email"]')?.focus();
+      return;
+    }
     setAuthOpen(true);
   }
 
@@ -45,13 +62,24 @@ export function SiteShell({ children }: { children: ReactNode }) {
         onLogout={session.signOut}
       />
       <SessionContext.Provider
-        value={{ checking: session.checking, user: session.user, onLogin: openLogin }}
+        value={{
+          notify,
+          saveSession: session.saveSession,
+          signOut: session.signOut,
+          updateProfile: session.updateProfile,
+          checking: session.checking,
+          user: session.user,
+          onLogin: openLogin,
+        }}
       >
         <main>
           {session.denied || (admin && session.user && session.user.role !== 'admin') ? (
             <section className="access-state" role="alert">
               <h1>403 · الوصول غير مسموح</h1>
               <p>ليس لديك صلاحية للوصول إلى هذا المحتوى.</p>
+              {admin && session.user && (
+                <button onClick={session.signOut}>تسجيل الخروج والدخول بحساب المسؤول</button>
+              )}
               {path === '/' ? (
                 <button onClick={session.restore}>العودة للرئيسية</button>
               ) : (
@@ -59,24 +87,27 @@ export function SiteShell({ children }: { children: ReactNode }) {
               )}
             </section>
           ) : protectedPage && session.checking ? (
-            <div className="loading-state" role="status">
-              نتحقق من جلستك…
-            </div>
+            <Skeleton />
           ) : protectedPage && session.error ? (
             <div className="access-state" role="alert">
               {session.error}
               <button onClick={session.restore}>إعادة المحاولة</button>
             </div>
-          ) : admin && !session.user ? (
-            <div className="access-state">
-              <h1>لوحة الإدارة</h1>
-              <button onClick={openLogin}>تسجيل الدخول بحساب المسؤول</button>
-            </div>
+          ) : restricted && !session.user ? (
+            <AuthModal key={path} admin={admin} onAuthenticated={session.saveSession} />
           ) : (
             children
           )}
         </main>
       </SessionContext.Provider>
+      {toast && (
+        <div className="account-toast" role="status">
+          {toast.message}
+          <button aria-label="إغلاق" onClick={() => setToast(null)}>
+            ×
+          </button>
+        </div>
+      )}
       <SiteFooter />
       {authOpen && !session.denied && (
         <AuthModal onClose={() => setAuthOpen(false)} onAuthenticated={session.saveSession} />

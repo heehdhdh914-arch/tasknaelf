@@ -1,0 +1,386 @@
+.profile-menu {
+  position: relative;
+}
+.user-pill {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  padding: 6px 9px;
+  border-radius: 24px;
+  font-weight: 600;
+}
+.user-pill svg {
+  order: 1;
+}
+.avatar {
+  overflow: hidden;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.profile-links {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 10px);
+  background: white;
+  box-shadow: 0 14px 40px #10291f24;
+  border-radius: 16px;
+  width: min(230px, 75vw);
+  padding: 8px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.profile-links a,
+.profile-links button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 10px;
+}
+.profile-links button {
+  width: 100%;
+  background: none;
+  border: none;
+  color: #a12728;
+}
+.profile-links :is(a, button):hover {
+  background: var(--paper);
+}
+.login-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: 52px 0;
+}
+.login-panel .auth-modal {
+  box-shadow: 0 12px 42px #10291f12;
+  min-width: 0;
+}
+.account-page {
+  max-width: 1120px;
+  margin: auto;
+  padding: 58px 0 72px;
+}
+.account h1 {
+  font-size: clamp(29px, 4vw, 42px);
+  margin: 8px 0 28px;
+}
+.account h1 span {
+  color: var(--green2);
+}
+.account h2,
+.booking-entry strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 19px;
+}
+.account h2 svg,
+.booking-entry strong svg {
+  color: var(--green2);
+}
+.account p,
+.account small {
+  margin: 0;
+  font-size: 14px;
+  color: #53685a;
+  overflow-wrap: anywhere;
+}
+.settings-grid,
+.history-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.settings-stack,
+.account-card,
+.confirm form {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.account-card,
+.confirm {
+  background: white;
+  padding: clamp(18px, 3vw, 30px);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px #13271f09;
+  color: var(--ink);
+}
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.profile-summary small {
+  display: block;
+}
+.profile-summary .avatar {
+  width: 60px;
+  height: 60px;
+  font-size: 21px;
+  background: var(--green);
+  color: var(--lime);
+}
+.account label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.account input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 11px 13px;
+  background: #fcfdfb;
+  color: var(--ink);
+  border: 1px solid #d8e1d6;
+  border-radius: 10px;
+  min-height: 46px;
+}
+.account input:read-only {
+  background: #f0f3ee;
+  color: #57685e;
+}
+.secret {
+  position: relative;
+  display: block;
+}
+.secret input {
+  padding-left: 48px;
+}
+.secret button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 44px;
+  background: none;
+  color: var(--green);
+  border: none;
+  display: grid;
+  place-items: center;
+}
+.account :is(.primary, .secondary, .danger, .text-action, .filters button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  min-height: 44px;
+  transition: background 0.15s;
+}
+.account .primary,
+.filters button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.account .secondary {
+  color: var(--green);
+  background: white;
+  border-color: #d9e4d5;
+}
+.account .text-action {
+  justify-self: start;
+  padding: 0;
+  min-height: 28px;
+  color: #a12728;
+  background: none;
+  margin-top: -10px;
+}
+.account .danger {
+  background: #ad282d;
+  color: white;
+}
+.account button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.account .primary:hover:enabled {
+  background: #123424;
+}
+.account .secondary:hover:enabled {
+  background: var(--paper);
+}
+.account .danger:hover:enabled {
+  background: #871c21;
+}
+.account .row,
+.danger-zone,
+.history-tools,
+.history-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.danger-zone {
+  background: #fff8f6;
+  border-color: #f1d2cc;
+  margin-top: 22px;
+}
+.danger-zone h2,
+.danger-zone h2 svg {
+  color: #a12728;
+  margin-bottom: 4px;
+}
+.confirm {
+  width: min(440px, 92vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.confirm::backdrop {
+  background: #0d241ccd;
+  backdrop-filter: blur(4px);
+}
+.confirm .google-button {
+  margin-bottom: 0;
+}
+.account-toast {
+  position: fixed;
+  z-index: 12;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: 92%;
+  background: var(--ink);
+  color: white;
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: 0 14px 36px #13271f30;
+}
+.account-toast button {
+  color: var(--lime);
+  background: none;
+  border: none;
+  font-size: 22px;
+}
+.filters {
+  display: flex;
+  background: #e7eee3;
+  padding: 4px;
+  border-radius: 14px;
+}
+.filters button {
+  flex: 1;
+  background: none;
+  color: var(--green);
+}
+.history-tools {
+  margin-bottom: 24px;
+}
+.history-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: stretch;
+}
+.booking-entry {
+  align-content: start;
+  gap: 14px;
+}
+.booking-entry h2 {
+  font-size: 16px;
+}
+.booking-entry strong {
+  font:
+    600 25px 'DM Sans',
+    sans-serif;
+}
+.booking-entry small {
+  font-size: 13px;
+}
+.booking-entry .secondary {
+  color: #a12728;
+  border-color: #edd9d3;
+}
+.booking-state {
+  background: #f0f2ef;
+  color: #57665b;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.booking-state.upcoming {
+  background: #e3f4db;
+  color: var(--green);
+}
+.booking-state.live {
+  background: #fff0be;
+  color: #7e4900;
+}
+.history-pages {
+  justify-content: center;
+  margin-top: 25px;
+}
+.skeleton {
+  display: grid;
+  gap: 16px;
+  padding: 48px 0;
+}
+.skeleton span {
+  height: 102px;
+  background: linear-gradient(110deg, #e4ecdf 30%, #fdfefc 50%, #e4ecdf 70%);
+  background-size: 220% 100%;
+  border-radius: 18px;
+}
+.skeleton span:first-child {
+  width: 38%;
+  height: 36px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton span {
+    animation: shimmer 1.6s linear infinite;
+  }
+  @keyframes shimmer {
+    to {
+      background-position: 220% 0;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-page,
+  .login-panel {
+    padding: 32px 0;
+  }
+  .filters,
+  .danger-zone .danger {
+    width: 100%;
+  }
+  .profile-links {
+    inset-inline-end: -32px;
+  }
+}
+@media (max-width: 380px) {
+  .user-pill > span:last-child {
+    display: none;
+  }
+  .account .filters button {
+    padding-inline: 8px;
+  }
+}

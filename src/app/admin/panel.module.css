@@ -171,3 +171,28 @@
     gap: 4px;
   }
 }
+.card {
+  background: white;
+  box-shadow: 0 10px 36px #1535210a;
+}
+.panel tbody tr:hover {
+  background: #f8fcf4;
+}
+.count {
+  background: linear-gradient(120deg, #123829, #286041);
+  box-shadow: 0 8px 22px #15352118;
+}
+@media (max-width: 900px) {
+  .panel tr {
+    border-bottom: 8px solid var(--paper);
+  }
+  .panel td:first-child {
+    font-size: 16px;
+  }
+  .panel td small {
+    font-size: 13px;
+  }
+  .tools input {
+    font-size: 16px;
+  }
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/landing/site-shell';
 import './globals.css';
+import './account.css';
 
 export const metadata: Metadata = {
   title: 'Saha | ملعبك على موعد',
